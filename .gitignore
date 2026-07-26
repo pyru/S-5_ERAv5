@@ -1,0 +1,16 @@
+# Raw fetched wikitext — large, and fully reproducible from fetch_indic.py
+clean/raw/
+clean/*.log
+clean/fetch_done.flag
+
+# Cleaned corpus: keep the .txt used by the proxy, skip the bulkier jsonl
+clean/data/*.jsonl
+
+# Proxy scratch
+proxy/_smoke*.json
+proxy/_smoke*.log
+proxy/results/_*.json
+
+__pycache__/
+*.pyc
+.DS_Store

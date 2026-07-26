@@ -1,0 +1,29 @@
+POOLS (train tokens / docs, held-out docs):
+  en      91,706 tok    234 docs  eval   31 docs
+  hi     168,168 tok    235 docs  eval   31 docs
+  te     347,203 tok    338 docs  eval   45 docs
+  mai     32,708 tok     33 docs  eval   39 docs
+
+27 runs (9 arms x 3 seeds), 1 workers x 8 threads
+
+[A] mai_ep1    seed0  mai 10.567  te 10.313  hi 10.662  en 13.876   (148.0s)
+[A] mai_ep1    seed1  mai 10.532  te 10.278  hi 10.660  en 13.967   (154.3s)
+[A] mai_ep1    seed2  mai 10.564  te 10.371  hi 10.724  en 13.824   (142.6s)
+[A] mai_ep2    seed0  mai 10.336  te 10.323  hi 10.606  en 13.915   (142.7s)
+[A] mai_ep2    seed1  mai 10.212  te 10.421  hi 10.565  en 14.022   (722.4s)
+[A] mai_ep2    seed2  mai 10.345  te 10.549  hi 10.681  en 13.832   (138.6s)
+[A] mai_ep4    seed0  mai 9.891  te 10.638  hi 10.494  en 14.061   (438.6s)
+[A] mai_ep4    seed1  mai 9.968  te 10.501  hi 10.566  en 14.103   (153.7s)
+[A] mai_ep4    seed2  mai 9.981  te 10.626  hi 10.592  en 14.025   (159.1s)
+[A] mai_ep8    seed0  mai 9.416  te 10.926  hi 10.546  en 14.322   (154.0s)
+[A] mai_ep8    seed1  mai 9.405  te 10.889  hi 10.491  en 14.604   (373.5s)
+[A] mai_ep8    seed2  mai 9.400  te 10.852  hi 10.572  en 14.425   (146.1s)
+[A] mai_ep16   seed0  mai 8.863  te 12.023  hi 10.615  en 15.753   (156.4s)
+[A] mai_ep16   seed1  mai 8.828  te 12.059  hi 10.629  en 16.146   (228.8s)
+[A] mai_ep16   seed2  mai 8.836  te 12.002  hi 10.689  en 15.665   (183.8s)
+[B] indic_10   seed0  mai 14.282  te 13.504  hi 13.644  en 12.025   (183.6s)
+[B] indic_10   seed1  mai 14.595  te 13.198  hi 13.688  en 12.038   (151.0s)
+[B] indic_10   seed2  mai 14.390  te 13.931  hi 13.852  en 11.908   (138.2s)
+[B] indic_22   seed0  mai 12.997  te 12.091  hi 12.624  en 12.143   (291.8s)
+[B] indic_22   seed1  mai 12.866  te 12.275  hi 12.329  en 12.175   (136.2s)
+[B] indic_22   seed2  mai 13.207  te 12.349  hi 12.704  en 12.070   (129.8s)

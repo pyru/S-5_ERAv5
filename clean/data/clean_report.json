@@ -1,0 +1,182 @@
+[
+  {
+    "lang": "mai",
+    "input_docs": 2000,
+    "input_units": 231322,
+    "rejected": {
+      "F1_parse": {
+        "docs": 3,
+        "units": 0
+      },
+      "F2_length": {
+        "docs": 1636,
+        "units": 95621
+      },
+      "F3_script": {
+        "docs": 3,
+        "units": 505
+      },
+      "F4_symbol": {
+        "docs": 39,
+        "units": 14727
+      },
+      "F5_line_dup": {
+        "docs": 2,
+        "units": 1567
+      },
+      "F6_ngram_dup": {
+        "docs": 0,
+        "units": 0
+      },
+      "F7_exact_dedup": {
+        "docs": 0,
+        "units": 0
+      },
+      "F8_near_dedup": {
+        "docs": 2,
+        "units": 538
+      }
+    },
+    "kept_docs": 315,
+    "kept_units": 118360,
+    "pii_redactions": 4,
+    "symbol_ratio_hist": {
+      "0": 3,
+      "1": 177,
+      "2": 111,
+      "3": 41,
+      "4": 9,
+      "5": 13,
+      "6": 2,
+      "7": 1,
+      "8": 1
+    },
+    "thresholds": {
+      "MIN_UNITS": 150,
+      "MIN_SCRIPT": 0.5,
+      "MAX_SYMBOL": 0.35,
+      "MAX_LINE_DUP": 0.3,
+      "MAX_NGRAM_DUP": 0.25,
+      "NEAR_DUP_T": 0.8
+    }
+  },
+  {
+    "lang": "te",
+    "input_docs": 500,
+    "input_units": 207689,
+    "rejected": {
+      "F1_parse": {
+        "docs": 0,
+        "units": 0
+      },
+      "F2_length": {
+        "docs": 87,
+        "units": 9507
+      },
+      "F3_script": {
+        "docs": 1,
+        "units": 383
+      },
+      "F4_symbol": {
+        "docs": 119,
+        "units": 71284
+      },
+      "F5_line_dup": {
+        "docs": 0,
+        "units": 0
+      },
+      "F6_ngram_dup": {
+        "docs": 0,
+        "units": 0
+      },
+      "F7_exact_dedup": {
+        "docs": 0,
+        "units": 0
+      },
+      "F8_near_dedup": {
+        "docs": 0,
+        "units": 0
+      }
+    },
+    "kept_docs": 293,
+    "kept_units": 126515,
+    "pii_redactions": 0,
+    "symbol_ratio_hist": {
+      "1": 21,
+      "2": 121,
+      "3": 108,
+      "4": 43,
+      "5": 61,
+      "6": 46,
+      "7": 4,
+      "8": 3,
+      "9": 3,
+      "10": 1,
+      "11": 1
+    },
+    "thresholds": {
+      "MIN_UNITS": 150,
+      "MIN_SCRIPT": 0.5,
+      "MAX_SYMBOL": 0.5,
+      "MAX_LINE_DUP": 0.3,
+      "MAX_NGRAM_DUP": 0.25,
+      "NEAR_DUP_T": 0.8
+    }
+  },
+  {
+    "lang": "hi",
+    "input_docs": 900,
+    "input_units": 147653,
+    "rejected": {
+      "F1_parse": {
+        "docs": 0,
+        "units": 0
+      },
+      "F2_length": {
+        "docs": 812,
+        "units": 70064
+      },
+      "F3_script": {
+        "docs": 1,
+        "units": 205
+      },
+      "F4_symbol": {
+        "docs": 2,
+        "units": 318
+      },
+      "F5_line_dup": {
+        "docs": 2,
+        "units": 678
+      },
+      "F6_ngram_dup": {
+        "docs": 0,
+        "units": 0
+      },
+      "F7_exact_dedup": {
+        "docs": 0,
+        "units": 0
+      },
+      "F8_near_dedup": {
+        "docs": 0,
+        "units": 0
+      }
+    },
+    "kept_docs": 83,
+    "kept_units": 76388,
+    "pii_redactions": 0,
+    "symbol_ratio_hist": {
+      "0": 2,
+      "1": 65,
+      "2": 17,
+      "3": 3
+    },
+    "thresholds": {
+      "MIN_UNITS": 150,
+      "MIN_SCRIPT": 0.5,
+      "MAX_SYMBOL": 0.35,
+      "MAX_LINE_DUP": 0.3,
+      "MAX_NGRAM_DUP": 0.25,
+      "NEAR_DUP_T": 0.8
+    }
+  }
+]

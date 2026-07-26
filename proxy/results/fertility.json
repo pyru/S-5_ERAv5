@@ -1,0 +1,49 @@
+{
+  "hi": {
+    "in_domain": {
+      "units": 88359,
+      "tokens": 51846,
+      "tok_per_unit": 0.5867653549723288
+    },
+    "out_of_domain": {
+      "units": 76388,
+      "tokens": 148025,
+      "tok_per_unit": 1.937804367178091
+    },
+    "degradation": 3.302520080227769
+  },
+  "te": {
+    "in_domain": {
+      "units": 36292,
+      "tokens": 24710,
+      "tok_per_unit": 0.6808663066240493
+    },
+    "out_of_domain": {
+      "units": 126515,
+      "tokens": 354270,
+      "tok_per_unit": 2.8002213176303203
+    },
+    "degradation": 4.112732985003626
+  },
+  "mai": {
+    "in_domain": {
+      "units": 5808,
+      "tokens": 4314,
+      "tok_per_unit": 0.7427685950413223
+    },
+    "out_of_domain": {
+      "units": 118360,
+      "tokens": 279464,
+      "tok_per_unit": 2.3611355187563365
+    },
+    "degradation": 3.178830573235235
+  },
+  "en": {
+    "in_domain": {
+      "units": 186367,
+      "tokens": 112399,
+      "tok_per_unit": 0.6031057000434626
+    },
+    "out_of_domain": null
+  }
+}

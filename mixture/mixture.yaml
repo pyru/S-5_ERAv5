@@ -1,0 +1,302 @@
+# V5 pretraining mixture + curriculum — machine-readable spec
+# Every share is defended in ../README.md and sized in ./supply.md.
+# Token figures are in billions unless stated.
+#
+# Target model: Codex-style coding + agentic assistant, controllable reasoning
+# depth, natively fluent in Indic languages. The shares below answer that
+# sentence; they are not a balanced allocation across everything.
+
+model:
+  params: 1.5e+9
+  budget_tokens: 3.0e+10          # ~20 tok/param
+  context: 4096 through S2 -> 32768 in S3 -> held in S4
+
+  tokenizer:
+    current: S#2 10k multilingual BPE (en/hi/te/mai)
+    status: BLOCKING PREREQUISITE -- retrain before full-scale training
+    reason: >
+      Measured fertility degrades 3.2-4.1x on held-out Indic text vs the four
+      articles it was trained on (hi 0.59->1.94, te 0.68->2.80, mai 0.74->2.36).
+      Shares are token-denominated and so do not move, but each token carries
+      ~1/3 the content S#2's numbers implied.
+    evidence: ../proxy/results/fertility.json
+
+# ------------------------------------------------------------- curriculum ----
+# Five stages. The S0->S4 progression IS the curriculum; a single flat mixture
+# would hide it. Mirrors V4 (general web ~70->18, code ~13->35, sci/math ~7->39)
+# with an agentic lane V4 did not have.
+stages:
+  S0_seed:         {tokens: 6.0, share: 0.20, purpose: "language, world knowledge, basic structure"}
+  S1_core:         {tokens: 9.0, share: 0.30, purpose: "code and math enter in force"}
+  S2_depth:        {tokens: 7.5, share: 0.25, purpose: "code/math/reasoning heavy; agentic ramps"}
+  S3_long_context: {tokens: 3.0, share: 0.10, purpose: "sequence-length extension, domain balanced"}
+  S4_anneal:       {tokens: 4.5, share: 0.15, purpose: "low LR, protected Tier-A data only"}
+
+# ------------------------------------------------------------------ lanes ----
+# stage_pct = percent WITHIN each stage; total = resulting whole-run tokens.
+lanes:
+  general_web:
+    stage_pct: {S0: 52, S1: 28, S2: 12, S3: 5,  S4: 3}
+    total: 6.825
+    share: 0.2275
+    sources: [Nemotron-CC (HQ subset), DCLM-baseline, FineWeb-Edu]
+    supply_available: 4000+
+    supply_verdict: abundant -- never the constraint; absorbs rounding
+    benchmarks: [MMLU, ARC-Challenge, HellaSwag]
+
+  code:
+    stage_pct: {S0: 9,  S1: 22, S2: 30, S3: 18, S4: 22}
+    total: 6.300
+    share: 0.2100
+    sources: [The Stack v2 (StarCoder2 train set)]
+    supply_available: 600-900
+    epochs: 0.008
+    supply_verdict: abundant -- >95x headroom, zero repetition
+    benchmarks: [HumanEval, MBPP, SWE-bench Verified]
+    note: largest lane outright in S2 (30%); the target is a Codex-style model
+
+  indic:
+    stage_pct: {S0: 20, S1: 20, S2: 18, S3: 10, S4: 26}
+    total: 5.820
+    share: 0.1940
+    benchmarks: [MILU (hi,te), IndicGenBench (hi,te)]
+    supply_verdict: mixed -- composition is the constraint, not the total
+    # Tier and language cells are 3 s.f. and sum to 5.818, i.e. 2M tokens
+    # (0.03%) of rounding slack against the 5.820 lane. Stated, not papered over.
+    tiers:
+      verified:
+        total: 2.6184           # 1.41 hi + 1.15 te + 0.0584 mai, exact
+        pct_of_indic: 0.450
+        source: Sangraha Verified
+        supply_available: 16.34      # hi 12.62 + te 3.71 + mai 0.015
+        epochs: 0.16
+        verdict: real supply, no repetition
+      unverified:
+        total: 1.190
+        pct_of_indic: 0.204
+        source: Sangraha Unverified
+        supply_available: 13.00      # hi 12.35 + te 0.65 + mai 0
+        epochs: 0.09
+        verdict: real supply, but 95% of it is Hindi
+      translated:
+        total: 1.540
+        pct_of_indic: 0.265
+        source: Sangraha Synthetic (MT portion, En WikiMedia -> Indic)
+        # Headline hi 9.58 + te 11.92 = 21.50 bundles native-script translation
+        # with Latin romanisation (hin_Deva + hin_Latn). This plan excludes
+        # romanised text, so the defensible figure is ~half.
+        supply_available: 10.75
+        epochs: 0.14
+        verdict: real supply; capped on quality grounds, not availability
+      synthetic:
+        total: 0.470
+        pct_of_indic: 0.081
+        source: NONE IN INVENTORY -- must be generated (~390k generations)
+        supply_available: 0.0
+        verdict: SYNTHESIS-BOUND -- cost in README section 9
+    languages:
+      hi:
+        total: 3.260
+        verified: 1.41    # of 12.62
+        unverified: 0.88  # of 12.35
+        translated: 0.70  # of ~4.79 native-script
+        synthetic: 0.27   # generated
+        max_epochs: 0.15
+      te:
+        total: 2.500
+        verified: 1.15    # of 3.71  -> 0.31 epochs
+        unverified: 0.31  # of 0.65  -> 0.48 epochs, tightest real tier in plan
+        translated: 0.84  # of ~5.96 native-script
+        synthetic: 0.20   # generated
+        max_epochs: 0.48
+      mai:
+        total: 0.0584
+        verified: 0.0584  # of 0.0146 available
+        unverified: 0.0   # tier does not exist for Maithili
+        translated: 0.0   # tier does not exist for Maithili
+        synthetic: 0.0    # deliberately NOT generated -- no instrument to check it
+        max_epochs: 4.00
+        verdict: REPEAT-BOUND -- 14.6M tokens is the entire world supply
+        benchmark_coverage: none    # MILU does not cover Maithili
+
+  math_science:
+    stage_pct: {S0: 7,  S1: 15, S2: 22, S3: 8,  S4: 16}
+    total: 4.380
+    share: 0.1460
+    sources: [FineMath-3+, OpenWebMath, AlgebraicStack, Proof-Pile-2, OpenThoughts3]
+    supply_available: 90
+    epochs: 0.05
+    supply_verdict: comfortable (~20x headroom)
+    benchmarks: [GSM8K, MATH]
+
+  agentic:
+    stage_pct: {S0: 3,  S1: 7,  S2: 10, S3: 8,  S4: 20}
+    total: 2.700
+    share: 0.0900
+    benchmarks: [BFCL-v3, tau-bench, SWE-bench Verified]
+    composition:
+      collected: {tokens: 1.20, pct_of_lane: 0.44, epochs: 0.30}
+      synthesized: {tokens: 1.50, pct_of_lane: 0.56,
+                    method: sandboxed harness seeded from real repos + tool schemas,
+                    filter: KEEP ONLY verifier-passing trajectories}
+    sources:
+      - Agent Data Protocol (>1.3M instances, ~2.0B tok)
+      - Nebius SWE-rebench trajectories (67,074 traj, ~1.0B tok)
+      - Lambda Hermes agent reasoning traces (0.45B tok)
+      - SWE-Gym Raw (64,689 instances, 358 repos)
+      - Hermes FC v1 / Glaive FC v2 (6,893 samples, ~0.01B tok)
+    supply_available: 3-5
+    supply_verdict: BUILT, NOT COLLECTED -- 56% of the lane is generated
+    loss_masking:                # the most important formatting rule in the lane
+      user_request: context      # no loss
+      model_plan: trained
+      tool_call_and_args: trained
+      tool_observation: context  # NEVER trained -- else it learns to invent results
+      final_answer: trained
+      supervised_fraction_est: 0.35
+      supervised_tokens_est: 0.95   # of the lane's 2.700 -- gradient-bearing share
+      caveat: 0.35 is an ESTIMATE; measuring it on the assembled corpus is the
+              highest-value follow-up in the plan
+
+  long_context:
+    stage_pct: {S0: 0,  S1: 0,  S2: 0,  S3: 45, S4: 2}
+    total: 1.440
+    share: 0.0480
+    sources: RE-CUT of other lanes -- downsample <4k, upsample >8k, domain balanced
+    double_counting: excluded from source lanes' rows
+    supply_verdict: consumes no unique supply
+    evidence: 1-5B tokens suffices for 128k (arXiv 2402.10171)
+    warning: upsampling books ALONE underperforms; domain balance is required
+    benchmarks: [RULER, HELMET, LongBench]
+
+  reasoning_traces:
+    stage_pct: {S0: 1,  S1: 3,  S2: 5,  S3: 3,  S4: 10}
+    total: 1.245
+    share: 0.0415
+    rationale: >
+      Deliberately small IN PRETRAINING. Reasoning is taught later: SFT on worked
+      traces, then RL with verifiable rewards (Sessions 17-18). This share buys
+      trace STRUCTURE so later SFT starts from a model that has seen the shape.
+    effort_dial:                 # deployed low/medium/high/ultra
+      R0: {tokens: 0,         setting: none,   pct: 0.30}
+      R1: {tokens: 1-128,     setting: low,    pct: 0.25}
+      R2: {tokens: 129-512,   setting: medium, pct: 0.25}
+      R3: {tokens: 513-2048,  setting: high,   pct: 0.15}
+      R4: {tokens: 2049-8192, setting: ultra,  pct: 0.05}
+    domain_spread: [mathematics, coding, general problem solving]
+    domain_note: a reserve drawn only from math ties the effort dial to one domain
+
+  reference:
+    stage_pct: {S0: 7,  S1: 4,  S2: 2,  S3: 2,  S4: 0}
+    total: 0.990
+    share: 0.0330
+    sources: [Wikipedia (en/hi/te/mai), books, arXiv abstracts]
+    supply_available: 10+
+    supply_verdict: adequate -- but the least-audited number in the plan
+    benchmarks: [MMLU, TriviaQA, NaturalQuestions]
+
+  instruction:
+    stage_pct: {S0: 1,  S1: 1,  S2: 1,  S3: 1,  S4: 1}
+    total: 0.300
+    share: 0.0100
+    benchmarks: [IFEval]
+
+totals:
+  share: 1.00
+  tokens: 30.000
+
+# --------------------------------------------- OPUS + protected floor --------
+selector:
+  name: OPUS
+  v4_precedent: {retention: 0.40, effective_token_multiplier: 6, overhead: few percent}
+  failure_mode: >
+    The selector defines usefulness through its proxy. An English-heavy proxy
+    undervalues native Indic text and unfamiliar agentic trajectories -- exactly
+    the two capabilities this model exists to have.
+  inherited_without_rederivation: true   # flagged as a weak point in README 17
+
+protected_floor:
+  enforcement: hard clip on selector weights before EACH batch is drawn
+  rationale: >
+    Per-batch, not per-run. A selector that starves a lane for 20B tokens and
+    repays it at the end has still destroyed that lane -- the model already
+    passed through the region where those tokens mattered.
+  always_on:                 # outside the selector entirely (V4 used 8% Indic)
+    indic: 0.120
+    indic_te_absolute: 0.050    # else the Indic lane silently becomes Hindi
+    indic_mai_absolute: 0.0015  # else Maithili disappears entirely
+    agentic: 0.060
+    reasoning: 0.025
+    total: 0.205
+  selector_floors:           # OPUS operates, but is clipped here
+    code: 0.15
+    math_science: 0.09
+    general_web: 0.08
+  selector_free_range: 0.475     # 1.0 - 0.205 always-on - 0.32 selector floors
+
+anneal_reserve:
+  tokens: 4.5
+  pct_of_budget: 0.15
+  stage: S4
+  untouchable_by_selector: true
+  partitioned_at: shard-build time, before the selector ever sees it
+  composition_pct:
+    indic_verified_only: 0.26
+    code_test_verified_only: 0.22
+    agentic_verifier_passed_only: 0.20
+    math_science_D3_D4_only: 0.16
+    reasoning_traces: 0.10
+    general_web: 0.03
+    long_context: 0.02
+    instruction: 0.01
+  rationale: >
+    Capability-dense by construction: agentic 3%->20%, reasoning 1%->10%, while
+    general web collapses 52%->3%. Only verified material enters -- the end of
+    training is the worst place for data you cannot vouch for.
+
+# ------------------------------------------------ transition stability -------
+# V4: a sudden Hindi share increase interacting with FROZEN EMBEDDINGS drove the
+# gradient norm up ~150x. An event that size can end a run.
+transitions:
+  rule: no mixture is ever stepped; every boundary is blended
+  blend_band_tokens: 1.5              # linear interpolation of every lane weight
+  boundaries:
+    S0_S1: {blend: 1.5, largest_jump: "general_web 52->28"}
+    S1_S2: {blend: 1.5, largest_jump: "code 22->30"}
+    S2_S3:
+      blend: 2.5
+      largest_jump: "long_context 0->45"
+      note: >
+        Changes SEQUENCE LENGTH as well as domain mix -- the highest-risk
+        boundary in the plan. Position-embedding scaling is ramped over the
+        same window.
+    S3_S4: {blend: 1.5, largest_jump: "agentic 8->20, general_web 5->3"}
+  total_tokens_under_blend: 7.0       # 23% of the run, and that is the intended cost
+  frozen_embeddings: >
+    NEVER across a transition band. If a stage requires frozen embeddings, the
+    mixture holds constant through that window. The V4 incident was the
+    INTERACTION of a mixture step with frozen embeddings, not either alone.
+  grad_norm_alarm: {threshold: "3x trailing 100-step median", action: AUTO-PAUSE}
+  monitoring: per-lane loss through every band, not just aggregate loss
+  freeze_policy: architecture and mixture frozen before the main run
+
+bands:
+  spec: ./bands.md
+  difficulty: [D1, D2, D3, D4]        # by reference-model pass@1, not hand labels
+  reference_model: Qwen2.5-7B-Instruct (frozen, 8 samples, verified vs ground truth)
+  reasoning_length: [R0, R1, R2, R3, R4]
+  coupling_enforced_at: shard-build   # violating shards fail the build
+  stage_shift:
+    S0_S1: {D1_D2: 0.75, R0: 0.45}
+    S4:    {D3_D4: 0.45, R3_R4: 0.20}
+
+validation:
+  spec: ../proxy/proxy_spec.md
+  screen_scale: 1.0e+9
+  confirm_scale: 3.0e+9
+  primary_metrics:
+    indic_decisions: MILU macro-avg (hi, te)
+    coding_agentic_decisions: SWE-bench Verified + BFCL-v3
+  rank_stability_gate: true           # 1B->3B inversion => keep baseline
+  significance: paired bootstrap, 10k resamples, seeds pooled, p<0.05
+  executed_subscale: ../proxy/results/
