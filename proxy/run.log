@@ -27,3 +27,12 @@ POOLS (train tokens / docs, held-out docs):
 [B] indic_22   seed0  mai 12.997  te 12.091  hi 12.624  en 12.143   (291.8s)
 [B] indic_22   seed1  mai 12.866  te 12.275  hi 12.329  en 12.175   (136.2s)
 [B] indic_22   seed2  mai 13.207  te 12.349  hi 12.704  en 12.070   (129.8s)
+[B] indic_35   seed0  mai 12.022  te 11.338  hi 11.741  en 12.427   (132.2s)
+[B] indic_35   seed1  mai 12.273  te 11.312  hi 11.870  en 12.394   (128.5s)
+[B] indic_35   seed2  mai 12.136  te 11.401  hi 11.812  en 12.422   (113.5s)
+[B] indic_50   seed0  mai 11.565  te 10.772  hi 11.341  en 12.799   (113.6s)
+[B] indic_50   seed1  mai 11.565  te 10.804  hi 11.300  en 12.820   (145.7s)
+[B] indic_50   seed2  mai 11.582  te 10.889  hi 11.317  en 12.787   (144.3s)
+
+wrote C:\Ramesh_data\2026_Ramesh\TSAI_ERA v5\S#5_ERAv5\proxy\results\proxy_results.json
+EXIT=0

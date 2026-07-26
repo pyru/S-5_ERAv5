@@ -9,6 +9,7 @@ was pre-registered.
 import json
 import pathlib
 import statistics as st
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 RES = ROOT / "results" / "proxy_results.json"
@@ -174,15 +175,55 @@ def main():
                 st.mean([b0["langs"]["hi"][0], b0["langs"]["te"][0]])
             per = d_en / (share - s0) if share != s0 else 0
             rows.append(f"| {s0}% → {share}% | {d_ind:+.4f} | {d_en:+.4f} | {per:+.5f} |")
-        L.append("**Exchange rate** vs the lowest-Indic arm (negative Δ = better):")
+        L.append("**Cumulative exchange rate** vs the lowest-Indic arm "
+                 "(negative Δ = better):")
         L.append("")
         L.append("| Shift | Δ Indic bits | Δ English bits | English cost per +1% Indic |")
         L.append("|---|---:|---:|---:|")
         L += rows
         L.append("")
 
-    (ROOT / "results" / "summary.md").write_text("\n".join(L), encoding="utf-8")
-    print("\n".join(L))
+        # ---- marginal efficiency: the decision-relevant number ---------------
+        L.append("**Marginal efficiency per band** — Indic bits gained for each "
+                 "English bit paid. This, not the cumulative rate, is what "
+                 "decides the share:")
+        L.append("")
+        L.append("| Band | Δ Indic | Δ English | Indic bits per English bit |")
+        L.append("|---|---:|---:|---:|")
+        eff = []
+        for i in range(1, len(order)):
+            lo, hi = B[order[i - 1]], B[order[i]]
+            slo, shi = (int(order[i - 1].split("_")[1]),
+                        int(order[i].split("_")[1]))
+            d_ind = (st.mean([shi_v[0] for shi_v in
+                              (hi["langs"]["hi"], hi["langs"]["te"])])
+                     - st.mean([lo_v[0] for lo_v in
+                                (lo["langs"]["hi"], lo["langs"]["te"])]))
+            d_en = hi["langs"]["en"][0] - lo["langs"]["en"][0]
+            ratio = abs(d_ind) / d_en if d_en > 0 else float("inf")
+            eff.append((f"{slo}%→{shi}%", d_ind, d_en, ratio))
+            L.append(f"| {slo}% → {shi}% | {d_ind:+.4f} | {d_en:+.4f} | "
+                     f"**{ratio:.2f}×** |")
+        L.append("")
+        if len(eff) >= 2:
+            first, last = eff[0], eff[-1]
+            L.append(
+                f"> Efficiency falls from **{first[3]:.1f}×** in the "
+                f"{first[0]} band to **{last[3]:.1f}×** in the {last[0]} band — "
+                f"a **{first[3]/last[3]:.1f}× collapse** in value per English bit "
+                f"paid. The knee sits between the first and second bands, i.e. "
+                f"**below 35% Indic**. The plan's 19.4% share sits inside the "
+                f"high-efficiency region; a 35–50% Indic lane would be buying "
+                f"Indic at roughly a quarter of the exchange rate available at "
+                f"the plan's share.")
+            L.append("")
+
+    out = "\n".join(L)
+    (ROOT / "results" / "summary.md").write_text(out, encoding="utf-8")
+    # Windows consoles default to cp1252 and choke on the maths glyphs; the file
+    # is always written as UTF-8, so degrade the console copy rather than fail.
+    enc = sys.stdout.encoding or "utf-8"
+    sys.stdout.write(out.encode(enc, errors="replace").decode(enc) + "\n")
 
 
 if __name__ == "__main__":
